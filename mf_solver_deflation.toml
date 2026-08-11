@@ -1,0 +1,56 @@
+# mf_solver.toml
+
+[input]
+mesh_file = "L-angle.msh"
+
+[material]
+youngs_modulus = 200.0e9 # [Pa]
+poissons_ratio = 0.30
+
+# ======================================================================
+# 境界条件設定 (Physical Group名と一致させる)
+# ======================================================================
+[boundary_conditions]
+
+# 拘束条件 (複数指定可能)
+# value は省略時ゼロ、3要素なら [ux,uy,uz]、dofs と同じ長さなら dofs の順で指定 [m]
+[[boundary_conditions.fix]]
+name = "Fix"           # Gmsh で指定した Physical Group 名
+dofs = ["x", "y", "z"] # 完全固定 (ローラーの場合は ["z"] 等に可能)
+
+# 荷重条件 (複数指定可能 / 3軸ベクトル指定)
+[[boundary_conditions.load]]
+name = "Load"               # Gmsh で指定した Physical Group 名
+force = [0.0, -1000.0, 0.0] # [N] (Fx, Fy, Fz) 斜め荷重も指定可能！
+
+# ======================================================================
+[solver]
+# "pcg" ("cg" も別名として可) または "fgmres" ("gmres" も別名として可)
+type = "pcg"
+max_iterations = 15000
+tolerance = 1.0e-5
+
+# FGMRESを選択したときのみ使用
+# restartを大きくすると収束改善が期待できる一方、GPUメモリと直交化コストが増える
+fgmres_restart = 50
+# ill-conditionedな弾性問題でArnoldi基底の直交性を保つため、既定は2-pass MGS
+fgmres_reorthogonalize = true
+
+# 前処理: "block_jacobi" / "schwarz" / "deflation"
+preconditioner = "deflation"
+
+# Additive Schwarzを使用するときのRCM番号上の局所区間 [nodes]
+# 初回は core=16, overlap=4 程度から比較してください。
+schwarz_core_nodes = 16
+schwarz_overlap_nodes = 4
+schwarz_diagonal_shift = 1.0e-12
+
+# Deflationを使用するときの粗視化空間
+# basis: "rigid" = 最大6モード, "linear" = 最大12モード
+deflation_basis = "linear"
+# Deflationと組み合わせる基本前処理: "block_jacobi" / "schwarz"
+deflation_base = "block_jacobi"
+
+[output]
+vtu_file = "result.vtu"
+validation_report_file = "validation_report.txt"

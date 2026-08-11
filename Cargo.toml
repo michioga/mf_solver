@@ -1,0 +1,14 @@
+[package]
+name = "mf_solver"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4.6.6", features = ["derive"] }
+mshio = "0.4.2"
+serde = "1.0.229"
+toml = "1.1.4"
+vtkio = "0.7.0-rc2"
+
+[build-dependencies]
+cc = { version = "1.4.2", features = ["parallel"] }
